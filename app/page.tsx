@@ -210,34 +210,55 @@ export default function Page() {
     setLoading(true)
     setActiveAgentId(AGENT_ID)
 
-    try {
-      const result = await callAIAgent(message, AGENT_ID, { session_id: sessionIdRef.current })
-      const parsed = parseAgentResponse(result)
+    const maxRetries = 2
+    let lastError = ''
 
-      const agentMsg: ChatMessage = {
-        id: 'msg-' + Date.now().toString(36) + '-r',
-        role: 'agent',
-        content: parsed?.answer ?? extractText(result.response) ?? 'No response received.',
-        parsed,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      }
-      setMessages((prev) => [...prev, agentMsg])
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        if (attempt > 0) {
+          await new Promise((r) => setTimeout(r, 1500 * attempt))
+        }
 
-      if (parsed?.category && parsed.category !== 'general') {
-        setCategories((prev) =>
-          prev.map((c) =>
-            c.id === parsed.category && c.status === 'not_started'
-              ? { ...c, status: 'in_progress' as CategoryStatus }
-              : c
+        const result = await callAIAgent(message, AGENT_ID, { session_id: sessionIdRef.current })
+
+        if (!result.success && result.error?.toLowerCase().includes('network') && attempt < maxRetries) {
+          lastError = result.error || 'Network error'
+          continue
+        }
+
+        const parsed = parseAgentResponse(result)
+
+        const agentMsg: ChatMessage = {
+          id: 'msg-' + Date.now().toString(36) + '-r',
+          role: 'agent',
+          content: parsed?.answer ?? extractText(result.response) ?? 'No response received.',
+          parsed,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        }
+        setMessages((prev) => [...prev, agentMsg])
+
+        if (parsed?.category && parsed.category !== 'general') {
+          setCategories((prev) =>
+            prev.map((c) =>
+              c.id === parsed.category && c.status === 'not_started'
+                ? { ...c, status: 'in_progress' as CategoryStatus }
+                : c
+            )
           )
-        )
+        }
+
+        setLoading(false)
+        setActiveAgentId(null)
+        return
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : 'An unexpected error occurred.'
+        if (attempt < maxRetries) continue
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.')
-    } finally {
-      setLoading(false)
-      setActiveAgentId(null)
     }
+
+    setError(lastError || 'Unable to connect. Please try again.')
+    setLoading(false)
+    setActiveAgentId(null)
   }, [])
 
   const handleCategoryClick = useCallback((category: ComplianceCategory) => {
