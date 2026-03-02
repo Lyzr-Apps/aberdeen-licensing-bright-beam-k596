@@ -1,0 +1,29 @@
+{
+  "agent_name": "Restaurant Compliance Advisor Agent",
+  "agent_id": "69a4f85825f652abb03c4430",
+  "description": "Answers all compliance and regulatory questions for opening a Mexican restaurant in Aberdeen, covering food safety, premises licensing, alcohol licensing, employment law, business registration, and tax. Uses web search to retrieve current Scottish/UK regulations and Aberdeen City Council requirements.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "answer": "string",
+    "category": "string",
+    "action_steps": ["string"],
+    "key_contacts": ["string"]
+  },
+  "example_response": {
+    "answer": "The detailed compliance answer with structured formatting",
+    "category": "The compliance category this answer relates to (food_safety, premises, alcohol, employment, tax, general)",
+    "action_steps": ["sample string"],
+    "key_contacts": ["sample string"]
+  },
+  "has_module_outputs": true,
+  "module_outputs_example": {
+    "artifact_files": [
+      {
+        "file_url": "https://example.com/file.pdf"
+      }
+    ]
+  },
+  "schema_file": "response_schemas/restaurant_compliance_advisor_agent_response.json"
+}

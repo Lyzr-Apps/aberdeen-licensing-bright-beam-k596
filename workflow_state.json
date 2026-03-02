@@ -1,0 +1,18 @@
+{
+  "agents": [
+    {
+      "agent_id": "69a4f85825f652abb03c4430",
+      "name": "Restaurant Compliance Advisor Agent",
+      "node_id": "compliance_agent",
+      "provider": "Perplexity",
+      "model": "sonar-pro",
+      "agent_type": "text",
+      "has_knowledge_base": false,
+      "has_voice": false,
+      "has_image_output": false,
+      "has_file_output": false
+    }
+  ],
+  "schedules": [],
+  "knowledge_bases": []
+}
